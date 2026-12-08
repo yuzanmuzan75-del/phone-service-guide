@@ -1,5 +1,12 @@
 apply plugin: 'com.android.application'
 
+// Perbaikan v1.0 (commit 16b3dacd): jangan hapus — tanpa ini build gagal
+// checkDebugDuplicateClasses (kotlin-stdlib 1.8.22 vs kotlin-stdlib-jdk7/jdk8 1.6.21).
+configurations.all {
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+    exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+}
+
 android {
     namespace = "com.muse.phoneservice"
     compileSdk 36
