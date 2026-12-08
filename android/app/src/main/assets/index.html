@@ -58,7 +58,7 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:16px}
 </header>
 <nav>
   <button id="tabbtn-diag" class="on" onclick="showTab('diag')">Diagnosis</button>
-  <button id="tabbtn-sol" onclick="showTab('sol')">Solusi</button>
+  <button id="tabbtn-sol" onclick="showTab('sol');renderSolutions()">Solusi</button>
   <button id="tabbtn-alat" onclick="showTab('alat')">Alat</button>
   <button id="tabbtn-pel" onclick="showTab('pel')">Pelanggan</button>
   <button id="tabbtn-per" onclick="showTab('per')">Peralatan</button>
@@ -184,11 +184,11 @@ footer{text-align:center;color:#6b7280;font-size:12px;padding:16px}
       <li>Kalau ragu, rujuk ke service center resmi / teknisi berpengalaman. Lebih baik menolak daripada merusak HP pelanggan.</li>
     </ul></div>
   <div class="card"><h2>Tentang aplikasi</h2>
-    <p class="muted">Panduan Servis HP v1.1.0 — panduan diagnosis &amp; perbaikan resmi, offline, Bahasa Indonesia. v1.1.0: katalog firmware AddROM (1.850 halaman) + resep &amp; bahan per model mengikuti tutorial AddROM + perbaikan kode model J2 Prime &amp; chipset A14 hasil riset silang. Semua gambar/diagram di aplikasi ini ilustrasi buatan sendiri. Isi panduan bersifat umum; ikuti panduan resmi merek HP bila berbeda.</p></div>
+    <p class="muted">Panduan Servis HP v1.2.0 — panduan diagnosis &amp; perbaikan resmi, offline, Bahasa Indonesia. v1.2.0: perbaikan routing solusi (tiap gejala menampilkan solusinya sendiri, bukan semua solusi) + v1.1.0: katalog firmware AddROM (1.850 halaman) + resep &amp; bahan per model mengikuti tutorial AddROM + perbaikan kode model J2 Prime &amp; chipset A14 hasil riset silang. Semua gambar/diagram di aplikasi ini ilustrasi buatan sendiri. Isi panduan bersifat umum; ikuti panduan resmi merek HP bila berbeda.</p></div>
 </section>
 
 </main>
-<footer>Panduan Servis HP v1.1.0 • Offline • Tanpa bypass • Hanya jalur resmi</footer>
+<footer>Panduan Servis HP v1.2.0 • Offline • Tanpa bypass • Hanya jalur resmi</footer>
 <script>
 /* ======= DIAGRAM SVG (ilustrasi buatan sendiri, tersimpan offline di APK) ======= */
 const SVG = {
@@ -528,7 +528,9 @@ function openSolution(id){
   const list = el("sollist");
   list.innerHTML = "";
   list.appendChild(solutionCard(s, true));
-  SOLUTIONS.filter(x=>x.id!==id).forEach(x=>list.appendChild(solutionCard(x, false)));
+  const nav = document.createElement("div"); nav.className = "card";
+  nav.innerHTML = "<button class='btn' onclick='showTab(\"diag\")'>← Kembali ke Diagnosis</button> <button class='btn ghost' onclick='renderSolutions()'>Lihat semua solusi</button>";
+  list.appendChild(nav);
   window.scrollTo(0,0);
 }
 function solutionCard(s, open){
@@ -540,7 +542,14 @@ function solutionCard(s, open){
 }
 function renderSolutions(){
   const list = el("sollist"); list.innerHTML = "";
-  SOLUTIONS.forEach(s=>list.appendChild(solutionCard(s,false)));
+  const intro = document.createElement("div"); intro.className = "card";
+  intro.innerHTML = "<p class='muted'>Pilih satu panduan untuk membukanya. Tiap gejala di tab Diagnosis mengarah ke panduan yang tepat untuk gejala itu — factory reset hanya muncul sebagai panduan sendiri, bukan di semua gejala.</p>";
+  list.appendChild(intro);
+  SOLUTIONS.forEach(s=>{
+    const d = document.createElement("div"); d.className = "card";
+    d.innerHTML = "<h2>"+esc(s.title)+"</h2><p class='muted'>"+esc(s.warn)+"</p><button class='btn' onclick='openSolution(\""+s.id+"\")'>Buka panduan</button>";
+    list.appendChild(d);
+  });
   const b = document.createElement("div"); b.className = "card";
   b.innerHTML = "<h2>Catatan per merek</h2><table>"+BRANDS.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+esc(x[1])+"</td></tr>").join("")+"</table>";
   list.appendChild(b);
