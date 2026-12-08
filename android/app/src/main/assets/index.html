@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panduan Servis HP</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:#f1f5f4;color:#1f2937;font-size:15px;line-height:1.5}
+header{background:#0f766e;color:#fff;padding:16px 16px 12px;position:sticky;top:0;z-index:10}
+header h1{margin:0;font-size:20px}
+header p{margin:2px 0 10px;font-size:13px;opacity:.9}
+#search{width:100%;padding:10px 12px;border-radius:10px;border:0;font-size:15px}
+nav{display:flex;gap:6px;padding:10px 12px 0;overflow-x:auto}
+nav button{flex:1;white-space:nowrap;border:0;background:#e2e8f0;color:#0f766e;font-weight:700;padding:9px 10px;border-radius:10px 10px 0 0;font-size:13px}
+nav button.on{background:#fff;color:#0f766e}
+main{padding:12px;max-width:900px;margin:0 auto}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border-radius:12px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.card h2{margin:0 0 6px;font-size:17px;color:#0f766e}
+.card h3{margin:12px 0 4px;font-size:15px;color:#0f766e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sym{border:1px solid #d1d5db;border-radius:12px;padding:12px;background:#fff;cursor:pointer;text-align:left}
+.sym b{display:block;font-size:14px;color:#0f766e}
+.sym span{font-size:12px;color:#4b5563}
+.btn{display:inline-block;background:#0f766e;color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:15px;font-weight:700;margin:4px 4px 4px 0;cursor:pointer}
+.btn.alt{background:#f59e0b;color:#1f2937}
+.btn.ghost{background:#e2e8f0;color:#0f766e}
+.btn.small{padding:7px 10px;font-size:13px}
+.warn{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.danger{background:#fee2e2;border:1px solid #ef4444;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.okbox{background:#dcfce7;border:1px solid #22c55e;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.muted{color:#6b7280;font-size:13px}
+ol.steps{padding-left:20px}ol.steps li{margin-bottom:8px}
+ul{padding-left:20px}ul li{margin-bottom:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+td{border-bottom:1px solid #e5e7eb;padding:7px 4px;vertical-align:top}
+td:first-child{font-weight:700;color:#0f766e;width:42%}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d1d5db;border-radius:10px;font-size:15px;margin:4px 0 10px;background:#fff}
+label{font-weight:700;font-size:13px;color:#0f766e}
+.diagram{background:#f8fafc;border:1px solid #d1d5db;border-radius:12px;padding:10px;margin:10px 0;text-align:center}
+.diagram svg{max-width:100%;height:auto}
+.diagram .cap{font-size:12px;color:#6b7280;margin-top:6px}
+.flowpath{background:#eef2ff;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.chip{display:inline-block;background:#ccfbf1;color:#0f766e;border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;margin:2px}
+code{background:#f1f5f9;border-radius:6px;padding:2px 6px;font-size:13px}
+.cmd{background:#111827;color:#e5e7eb;border-radius:10px;padding:10px 12px;font-family:monospace;font-size:13px;margin:6px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.cmd span{word-break:break-all}
+footer{text-align:center;color:#6b7280;font-size:12px;padding:16px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔧 Panduan Servis HP</h1>
+  <p>Diagnosis gejala → panduan perbaikan resmi. Offline, Bahasa Indonesia.</p>
+  <input id="search" type="search" placeholder="Cari gejala… misal: bootloop, lupa sandi, sinyal" oninput="doSearch(this.value)">
+</header>
+<nav>
+  <button id="tabbtn-diag" class="on" onclick="showTab('diag')">Diagnosis</button>
+  <button id="tabbtn-sol" onclick="showTab('sol')">Solusi</button>
+  <button id="tabbtn-alat" onclick="showTab('alat')">Alat</button>
+  <button id="tabbtn-pel" onclick="showTab('pel')">Pelanggan</button>
+  <button id="tabbtn-per" onclick="showTab('per')">Peralatan</button>
+  <button id="tabbtn-hp" onclick="showTab('hp')">Daftar HP</button>
+  <button id="tabbtn-info" onclick="showTab('info')">Info Resmi</button>
+</nav>
+<main>
+
+<!-- ============ TAB DIAGNOSIS ============ -->
+<section id="tab-diag" class="tab on">
+  <div id="home-diag">
+    <div class="card"><h2>Pilih gejala HP pelanggan</h2>
+      <p class="muted">Jawab pertanyaan cek berurutan. Setiap jawaban mengarahkan ke langkah berikut sampai ketemu solusinya. Semua panduan di sini jalur resmi — tanpa bypass kunci.</p>
+      <div class="danger"><b>⛔ ATURAN WAJIB — VERIFIKASI PEMILIK:</b> semua klien <b>HARUS bawa nota pembelian atau dus HP</b>. Tidak ada nota/dus = <b>tidak diterima</b>, apalagi HP yang terkunci / lupa sandi. Kalau tidak ada bukti, arahkan ke service center resmi. Aturan ini melindungi kamu dan pelanggan.</div>
+    </div>
+    <div class="grid" id="symgrid"></div>
+  </div>
+  <div id="flow-diag" class="hidden">
+    <button class="btn ghost small" onclick="backHome()">← Semua Gejala</button>
+    <div class="card" id="flowcard"></div>
+  </div>
+</section>
+
+<!-- ============ TAB SOLUSI ============ -->
+<section id="tab-sol" class="tab">
+  <div class="card"><h2>Panduan solusi langkah-demi-langkah</h2>
+    <p class="muted">Baca peringatan di tiap panduan sebelum mulai. <b>Backup dulu</b> bila HP masih bisa menyala. Flash firmware &amp; reset menghapus data.</p></div>
+  <div id="sollist"></div>
+</section>
+
+<!-- ============ TAB ALAT ============ -->
+<section id="tab-alat" class="tab">
+  <div class="card"><h2>🛠️ Alat di HP ini</h2>
+    <p class="muted">Tool yang memang bisa jalan di HP. Yang butuh PC (Odin, SP Flash Tool, MTKClient, EDL) tidak bisa dibundel ke APK — lihat daftar unduhan resmi di tab <b>Info Resmi</b>.</p>
+    <div class="warn"><b>Jujur:</b> aplikasi biasa <b>tidak bisa</b> me-reboot HP ke recovery/download mode (butuh izin sistem/root). Untuk reboot pakai <b>kombinasi tombol fisik</b> atau perintah <b>ADB dari PC</b> di bawah ini.</div>
+    <button class="btn" onclick="showDeviceInfo()">📱 Info Perangkat</button>
+    <button class="btn" onclick="showBatteryInfo()">🔋 Info Baterai</button>
+    <div id="toolout"></div>
+  </div>
+  <div class="card"><h2>Perintah ADB / Fastboot (salin &amp; jalankan dari PC)</h2>
+    <p class="muted">Butuh <b>platform-tools resmi Google</b> di PC + USB debugging aktif di HP. Perintah ini untuk HP sendiri / pelanggan yang memberi izin.</p>
+    <div id="cmdlist"></div>
+  </div>
+  <div class="card"><h2>✅ Tes cepat perangkat</h2>
+    <p class="muted">Centang saat tes di rumah klien. Tersimpan otomatis di HP ini.</p>
+    <div id="quicktest"></div>
+  </div>
+</section>
+
+<!-- ============ TAB PELANGGAN ============ -->
+<section id="tab-pel" class="tab">
+  <div class="card"><h2>📋 Catatan pelanggan &amp; riwayat servis</h2>
+    <p class="muted">Tersimpan offline di HP ini. Jangan menulis sandi/PIN pelanggan di sini.</p>
+    <label>Nama pelanggan</label><input id="c-nama" placeholder="misal: Budi">
+    <label>Merek &amp; model HP</label><input id="c-model" placeholder="misal: Samsung A50 SM-A505F">
+    <label>Gejala</label><input id="c-gejala" placeholder="misal: bootloop habis update">
+    <label>Tindakan yang dilakukan</label><textarea id="c-tindak" rows="2" placeholder="misal: wipe cache, lalu factory reset"></textarea>
+    <label>Biaya (Rp)</label><input id="c-biaya" inputmode="numeric" placeholder="misal: 50000">
+    <label>Status</label>
+    <select id="c-status"><option>Menunggu</option><option>Dikerjakan</option><option>Selesai</option><option>Dirujuk ke teknisi/PC</option></select>
+    <label style="display:block;font-weight:400;color:#1f2937"><input type="checkbox" id="c-bukti" style="width:auto"> ✅ Nota pembelian / dus HP sudah dicek (wajib untuk HP terkunci)</label>
+    <button class="btn" onclick="saveCustomer()">💾 Simpan Catatan</button>
+    <div id="custlist"></div>
+  </div>
+  <div class="card"><h2>🕘 Riwayat diagnosis</h2><div id="histlist"></div></div>
+</section>
+
+<!-- ============ TAB PERALATAN ============ -->
+<section id="tab-per" class="tab">
+  <div class="card"><h2>🎒 Checklist peralatan kunjungan rumah</h2>
+    <p class="muted">Centang yang sudah masuk tas. Tersimpan otomatis. Bawa sesuai jenis pekerjaan.</p>
+    <div id="equip"></div>
+    <button class="btn ghost small" onclick="resetEquip()">Reset checklist</button>
+  </div>
+  <div class="card"><h2>Yang wajib dibawa per jenis pekerjaan</h2>
+    <ul>
+      <li><b>Diagnosis ringan:</b> HP ini (aplikasi panduan), kabel charger, powerbank, SIM ejector, kartu SIM cadangan.</li>
+      <li><b>Reset / recovery:</b> + kabel data, catatan akun pelanggan (minta pelanggan siapkan), charger.</li>
+      <li><b>Flash firmware:</b> <b>laptop wajib</b> + kabel data ori + firmware stock sudah diunduh + driver. Tanpa laptop, jangan janjikan flash di rumah klien.</li>
+      <li><b>Ganti baterai / bongkar:</b> obeng set, pinset, pemanas/heat gun, lem LCD, sarung tangan anti-statis.</li>
+    </ul></div>
+</section>
+
+<!-- ============ TAB DAFTAR HP ============ -->
+<section id="tab-hp" class="tab">
+  <div class="card"><h2>📱 Daftar HP per merek &amp; model</h2>
+    <p class="muted">Alat bantu ingatan: prosedur &amp; tool per model populer. <b>Bukan</b> semua model yang pernah ada — model yang belum ada di daftar memakai prosedur keluarga mereknya (misal semua Samsung A-series pakai cara Samsung). Cocokkan <b>kode model persis</b> (misal SM-A505F) sebelum flash.</p>
+    <input id="hp-search" type="search" placeholder="Cari model… misal: A50, Redmi Note 10, Y20" oninput="renderModels()">
+    <select id="hp-brand" onchange="renderModels()"><option value="">Semua merek</option></select>
+  </div>
+  <div id="modellist"></div>
+  <div class="card"><h2>🧰 Urutan tool per prosedur</h2>
+    <p class="muted">Ikuti urutannya: unduh/siapkan dari nomor 1 dulu. Jangan loncat — tool yang belum siap bikin proses gagal di tengah jalan.</p>
+    <div id="toolorders"></div>
+  </div>
+  <div class="card"><h2>📐 Skema perbaikan (diagram umum)</h2>
+    <p class="muted">Skema di bawah ini <b>diagram umum buatan sendiri</b>, bukan skema board resmi per model. Titik ukur &amp; letak test point berbeda tiap model — cek service manual / skema resmi model itu sebelum mengukur. Jangan ukur board yang masih tercolok charger tanpa pengetahuan dasar.</p>
+    <div id="schemata"></div>
+  </div>
+</section>
+
+<!-- ============ TAB INFO RESMI ============ -->
+<section id="tab-info" class="tab">
+  <div class="card"><h2>🔗 Link resmi (dibuka di browser)</h2>
+    <p class="muted">Hanya situs resmi. Aplikasi ini <b>tidak menyediakan</b> tool bypass, link bypass, atau unduhan tool bajakan.</p>
+    <div id="links"></div>
+  </div>
+  <div class="card"><h2>⚠️ Aturan kerja</h2>
+    <ul>
+      <li><b>Semua klien WAJIB bawa nota pembelian atau dus HP</b> — tanpa itu HP tidak diterima, apalagi yang terkunci / lupa sandi. Kalau tidak ada bukti, arahkan ke service center resmi.</li>
+      <li>Kerjakan hanya HP milik sendiri atau HP pelanggan yang <b>jelas pemiliknya dan memberi izin</b>.</li>
+      <li><b>Jangan</b> melewati kunci layar / FRP / akun HP orang lain. Jalur yang benar: pemulihan akun resmi atau reset via recovery (data hilang) — lalu HP tetap meminta akun asli pemiliknya (FRP).</li>
+      <li>Ingatkan pelanggan: factory reset &amp; flash <b>menghapus semua data</b>. Backup dulu bila masih bisa.</li>
+      <li>Flash firmware yang salah bisa <b>mematikan total (brick)</b> HP. Cocokkan model persis (misal SM-A505F, bukan sekadar "A50").</li>
+      <li>Kalau ragu, rujuk ke service center resmi / teknisi berpengalaman. Lebih baik menolak daripada merusak HP pelanggan.</li>
+    </ul></div>
+  <div class="card"><h2>Tentang aplikasi</h2>
+    <p class="muted">Panduan Servis HP v1.0.0 — panduan diagnosis &amp; perbaikan resmi, offline, Bahasa Indonesia. Semua gambar/diagram di aplikasi ini ilustrasi buatan sendiri. Isi panduan bersifat umum; ikuti panduan resmi merek HP bila berbeda.</p></div>
+</section>
+
+</main>
+<footer>Panduan Servis HP v1.0.0 • Offline • Tanpa bypass • Hanya jalur resmi</footer>
+<script>
+/* ======= DIAGRAM SVG (ilustrasi buatan sendiri, tersimpan offline di APK) ======= */
+const SVG = {
+recoveryCombo: `<div class="diagram"><svg viewBox="0 0 360 220" width="360" height="220">
+<rect x="10" y="10" width="340" height="200" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="130" y="30" width="100" height="160" rx="12" fill="#111827"/>
+<rect x="138" y="42" width="84" height="130" rx="6" fill="#1f2937"/>
+<text x="180" y="80" fill="#fff" font-size="11" text-anchor="middle">HP MATI</text>
+<text x="180" y="100" fill="#9ca3af" font-size="10" text-anchor="middle">tekan &amp; tahan</text>
+<rect x="232" y="55" width="10" height="26" rx="3" fill="#f59e0b"/>
+<rect x="232" y="90" width="10" height="26" rx="3" fill="#f59e0b"/>
+<rect x="232" y="125" width="10" height="34" rx="3" fill="#ef4444"/>
+<text x="258" y="72" font-size="11" fill="#1f2937">Vol +</text>
+<text x="258" y="107" font-size="11" fill="#1f2937">Vol −</text>
+<text x="258" y="143" font-size="11" fill="#1f2937">Power</text>
+<text x="180" y="205" font-size="11" fill="#0f766e" text-anchor="middle">Samsung: Vol + + Power • Xiaomi: Vol + + Power</text>
+</svg><div class="cap">Gambar 1 — Kombinasi tombol masuk Recovery Mode (tahan sampai logo muncul, lalu lepas Power, tahan Vol +).</div></div>`,
+recoveryScreen: `<div class="diagram"><svg viewBox="0 0 360 230" width="360" height="230">
+<rect x="10" y="10" width="340" height="210" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="120" y="28" width="120" height="170" rx="10" fill="#111827"/>
+<rect x="127" y="36" width="106" height="154" rx="4" fill="#0f172a"/>
+<text x="180" y="58" fill="#f59e0b" font-size="10" text-anchor="middle">Android Recovery</text>
+<text x="180" y="76" fill="#e5e7eb" font-size="9" text-anchor="middle">Reboot system now</text>
+<text x="180" y="92" fill="#e5e7eb" font-size="9" text-anchor="middle">Reboot to bootloader</text>
+<rect x="132" y="100" width="96" height="14" rx="3" fill="#0f766e"/>
+<text x="180" y="110" fill="#fff" font-size="9" text-anchor="middle">Wipe data/factory reset</text>
+<text x="180" y="128" fill="#e5e7eb" font-size="9" text-anchor="middle">Wipe cache partition</text>
+<text x="180" y="144" fill="#e5e7eb" font-size="9" text-anchor="middle">Apply update from ADB</text>
+<text x="180" y="168" fill="#9ca3af" font-size="8" text-anchor="middle">Vol +/− = pilih • Power = OK</text>
+<text x="180" y="182" fill="#9ca3af" font-size="8" text-anchor="middle">Tidak ada sentuhan di mode ini</text>
+</svg><div class="cap">Gambar 2 — Tampilan menu Android Recovery. Navigasi pakai tombol Volume, pilih pakai Power.</div></div>`,
+downloadMode: `<div class="diagram"><svg viewBox="0 0 360 220" width="360" height="220">
+<rect x="10" y="10" width="340" height="200" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="120" y="28" width="120" height="160" rx="10" fill="#111827"/>
+<rect x="127" y="36" width="106" height="144" rx="4" fill="#0f172a"/>
+<text x="180" y="62" fill="#f59e0b" font-size="11" text-anchor="middle">⚠ WARNING ⚠</text>
+<text x="180" y="84" fill="#e5e7eb" font-size="9" text-anchor="middle">Mode Download</text>
+<text x="180" y="100" fill="#e5e7eb" font-size="9" text-anchor="middle">Vol + = lanjut</text>
+<text x="180" y="114" fill="#e5e7eb" font-size="9" text-anchor="middle">Vol − = batal</text>
+<text x="180" y="140" fill="#22c55e" font-size="10" text-anchor="middle">Downloading…</text>
+<text x="180" y="156" fill="#ef4444" font-size="8" text-anchor="middle">Jangan cabut kabel!</text>
+<text x="180" y="204" font-size="11" fill="#0f766e" text-anchor="middle">Samsung: Vol − + Power, lalu Vol +</text>
+</svg><div class="cap">Gambar 3 — Mode Download (Samsung). Layar peringatan → tekan Vol + untuk lanjut. Dipakai saat flash firmware stock.</div></div>`,
+fastboot: `<div class="diagram"><svg viewBox="0 0 360 200" width="360" height="200">
+<rect x="10" y="10" width="340" height="180" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="120" y="26" width="120" height="140" rx="10" fill="#111827"/>
+<rect x="127" y="34" width="106" height="124" rx="4" fill="#0f172a"/>
+<text x="180" y="62" fill="#f59e0b" font-size="11" text-anchor="middle">FASTBOOT MODE</text>
+<text x="180" y="86" fill="#22c55e" font-size="10" text-anchor="middle">▶ START</text>
+<text x="180" y="102" fill="#9ca3af" font-size="9" text-anchor="middle">Restart bootloader</text>
+<text x="180" y="118" fill="#9ca3af" font-size="9" text-anchor="middle">Recovery mode</text>
+<text x="180" y="134" fill="#9ca3af" font-size="9" text-anchor="middle">Power off</text>
+<text x="180" y="180" font-size="11" fill="#0f766e" text-anchor="middle">Xiaomi / Pixel: Vol − + Power</text>
+</svg><div class="cap">Gambar 4 — Fastboot Mode. Dipakai untuk flash / unlock bootloader resmi (data hilang, garansi bisa hangus).</div></div>`,
+flowBootloop: `<div class="diagram"><svg viewBox="0 0 360 250" width="360" height="250">
+<rect x="10" y="10" width="340" height="230" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="110" y="24" width="140" height="30" rx="8" fill="#0f766e"/><text x="180" y="43" fill="#fff" font-size="11" text-anchor="middle">HP restart terus?</text>
+<rect x="110" y="74" width="140" height="30" rx="8" fill="#fff" stroke="#0f766e"/><text x="180" y="93" fill="#1f2937" font-size="11" text-anchor="middle">Bisa masuk Recovery?</text>
+<rect x="20" y="124" width="140" height="34" rx="8" fill="#dcfce7" stroke="#22c55e"/><text x="90" y="138" fill="#1f2937" font-size="10" text-anchor="middle">YA → Wipe cache</text><text x="90" y="151" fill="#1f2937" font-size="10" text-anchor="middle">lalu Factory reset</text>
+<rect x="200" y="124" width="140" height="34" rx="8" fill="#fee2e2" stroke="#ef4444"/><text x="270" y="138" fill="#1f2937" font-size="10" text-anchor="middle">TIDAK → Coba</text><text x="270" y="151" fill="#1f2937" font-size="10" text-anchor="middle">Download/Fastboot</text>
+<rect x="110" y="182" width="140" height="30" rx="8" fill="#fef3c7" stroke="#f59e0b"/><text x="180" y="201" fill="#1f2937" font-size="11" text-anchor="middle">Masih gagal → Flash stock</text>
+<line x1="180" y1="54" x2="180" y2="74" stroke="#0f766e" stroke-width="2"/>
+<line x1="140" y1="104" x2="90" y2="124" stroke="#0f766e" stroke-width="2"/>
+<line x1="220" y1="104" x2="270" y2="124" stroke="#0f766e" stroke-width="2"/>
+<line x1="180" y1="158" x2="180" y2="182" stroke="#0f766e" stroke-width="2"/>
+</svg><div class="cap">Gambar 5 — Alur diagnosis bootloop: Recovery → wipe cache → factory reset → flash firmware stock.</div></div>`,
+cable: `<div class="diagram"><svg viewBox="0 0 360 150" width="360" height="150">
+<rect x="10" y="10" width="340" height="130" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="30" y="55" width="90" height="60" rx="6" fill="#334155"/><text x="75" y="82" fill="#fff" font-size="11" text-anchor="middle">LAPTOP</text><text x="75" y="98" fill="#9ca3af" font-size="9" text-anchor="middle">PC / driver</text>
+<rect x="240" y="55" width="90" height="60" rx="6" fill="#111827"/><text x="285" y="82" fill="#fff" font-size="11" text-anchor="middle">HP</text><text x="285" y="98" fill="#9ca3af" font-size="9" text-anchor="middle">Download mode</text>
+<line x1="120" y1="85" x2="240" y2="85" stroke="#f59e0b" stroke-width="4"/>
+<rect x="168" y="78" width="24" height="14" rx="3" fill="#f59e0b"/>
+<text x="180" y="130" font-size="11" fill="#0f766e" text-anchor="middle">Kabel data ORI • colok langsung ke laptop, jangan via hub</text>
+</svg><div class="cap">Gambar 6 — Flash firmware: HP (Download/Fastboot mode) — kabel data ori — laptop. Jangan cabut saat proses jalan.</div></div>`,
+simtray: `<div class="diagram"><svg viewBox="0 0 360 160" width="360" height="160">
+<rect x="10" y="10" width="340" height="140" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="60" y="40" width="140" height="80" rx="10" fill="#111827"/>
+<circle cx="212" cy="80" r="7" fill="none" stroke="#f59e0b" stroke-width="3"/>
+<line x1="219" y1="80" x2="280" y2="80" stroke="#f59e0b" stroke-width="3"/>
+<text x="290" y="84" font-size="11" fill="#1f2937">Ejector SIM</text>
+<text x="130" y="138" font-size="11" fill="#0f766e" text-anchor="middle">Tusuk lubang kecil • jangan dipaksa</text>
+</svg><div class="cap">Gambar 7 — Mengeluarkan tray SIM pakai ejector (atau klip kertas lurus). Jangan tusuk lubang mic.</div></div>`
+};
+
+/* ======= DATA GEJALA (alur diagnosis Ya/Tidak) ======= */
+/* node: {q} pertanyaan, atau {sol} id solusi, atau {ref} teks akhir */
+const SYMPTOMS = [
+{id:"bootloop", icon:"🔁", title:"Bootloop (restart terus)", desc:"Logo muncul lalu restart lagi",
+ flow:{q:"Apakah bootloop mulai setelah update / install aplikasi / root?",
+  yes:{q:"Apakah HP bisa masuk Recovery Mode (Vol + + Power)?",
+    yes:{sol:"wipe-cache"},
+    no:{q:"Apakah HP bisa masuk Download Mode / Fastboot?",
+      yes:{sol:"flash-stock"},
+      no:{ref:"Kemungkinan kerusakan sistem dalam atau hardware (eMMC/IC power). Coba cas 30 menit lalu ulangi. Kalau tetap tidak bisa masuk mode apa pun → rujuk ke teknisi level chip / service center."}}},
+  no:{q:"Apakah HP pernah jatuh / kena air?",
+    yes:{ref:"Kemungkinan hardware: konektor baterai longgar, IC power, atau korosi. Buka tutup belakang (bila bisa) cek konektor baterai. Kena air: JANGAN dicas, keringkan, bawa ke teknisi — jangan coba flash dulu."},
+    no:{q:"Apakah HP bisa masuk Recovery Mode?",
+      yes:{sol:"wipe-cache"},
+      no:{sol:"flash-stock"}}}}},
+{id:"mati", icon:"🔌", title:"Mati total (tidak nyala)", desc:"Tidak ada tanda kehidupan",
+ flow:{q:"Apakah HP merespons saat dicas (logo / LED / getar)?",
+  yes:{q:"Apakah bisa masuk Recovery Mode?",
+    yes:{sol:"wipe-cache"},
+    no:{ref:"Sistem corrupt. Coba Download/Fastboot mode → flash firmware stock (lihat Solusi). Kalau tidak bisa masuk mode apa pun, kemungkinan IC power / baterai mati → teknisi."}},
+  no:{q:"Sudah coba charger & kabel lain yang masih bagus, minimal 30 menit?",
+    yes:{q:"Apakah HP terasa panas saat dicas?",
+      yes:{ref:"Kemungkinan korslet / baterai rusak. JANGAN paksa cas terus. Cabut charger, bawa ke teknisi — risiko terbakar."},
+      no:{ref:"Coba tekan Power 15 detik. Masih mati → kemungkinan baterai mati total, konektor cas rusak, atau IC power. Bawa ke teknisi untuk cek tegangan baterai & jalur cas."}},
+    no:{ref:"Cas dulu 30 menit dengan charger & kabel lain yang terbukti bagus, lalu tekan Power 15 detik. Sering kali hanya baterai kosong total."}}}},
+{id:"hang", icon:"🐢", title:"Hang / lemot", desc:"Lambat, sering nge-freeze",
+ flow:{q:"Apakah penyimpanan internal tersisa di bawah 1 GB?",
+  yes:{sol:"bersih-penyimpanan"},
+  no:{q:"Apakah hang terjadi di satu aplikasi tertentu saja?",
+    yes:{ref:"Hapus cache & data aplikasi itu (Pengaturan → Aplikasi → aplikasi → Penyimpanan → Hapus cache). Kalau masih, update atau hapus lalu install ulang aplikasinya."},
+    no:{q:"Apakah HP baru update sistem?",
+      yes:{ref:"Tunggu 1–2 hari (sistem masih optimasi). Lalu wipe cache partition via Recovery. Kalau tetap lemot setelah seminggu → factory reset (backup dulu)."},
+      no:{q:"Apakah hang juga terjadi di Safe Mode?",
+        yes:{sol:"wipe-cache"},
+        no:{ref:"Ada aplikasi pihak ketiga yang bikin lemot. Hapus aplikasi terakhir yang diinstall sebelum hang, satu per satu, sampai normal."}}}}}},
+{id:"lupa-sandi", icon:"🔐", title:"Lupa pola / PIN / sandi", desc:"Tidak bisa buka kunci layar",
+ flow:{q:"Apakah pelanggan membawa NOTA PEMBELIAN atau DUS HP ini?",
+  yes:{q:"Apakah HP ini milik pelanggan sendiri dan ia pemilik akun Google/Samsung di HP itu?",
+    yes:{q:"Apakah HP terhubung internet & fitur Temukan Perangkat / Find My Mobile aktif?",
+      yes:{ref:"JALUR RESMI: buka google.com/android/find (Google) atau findmymobile.samsung.com (Samsung) dari HP/PC lain, login akun pemilik, pilih perangkat → opsi kunci/reset jarak jauh bila tersedia. Kalau tidak ada opsi buka kunci, lanjut ke factory reset via Recovery — ingat: setelah reset, HP meminta akun Google/Samsung ASLI pemiliknya (FRP). Siapkan akun & sandi itu sebelum reset."},
+      no:{sol:"reset-recovery"}},
+    no:{ref:"STOP. Jangan kerjakan. HP yang pemiliknya tidak jelas / bukan milik pelanggan tidak boleh dibuka kuncinya. Arahkan ke service center resmi dengan bukti kepemilikan."}},
+  no:{ref:"STOP — tanpa nota pembelian / dus HP, JANGAN kerjakan HP terkunci ini. Arahkan pelanggan ke service center resmi dengan membawa nota/dus + KTP. Aturan wajib: tidak ada bukti kepemilikan = tidak diterima."}}},
+{id:"lupa-akun", icon:"👤", title:"Lupa akun Google / Samsung", desc:"Tidak ingat email / sandi akun",
+ flow:{q:"Apakah pelanggan membawa NOTA PEMBELIAN atau DUS HP ini?",
+  yes:{q:"Apakah pelanggan masih ingat alamat email / nomor HP yang dipakai untuk akun itu?",
+    yes:{ref:"JALUR RESMI: buka accounts.google.com/signin/recovery (Google) atau account.samsung.com (Samsung) → ikuti pemulihan dengan nomor/ email pemulihan. Siapkan: nomor HP pemulihan, tanggal lahir, atau perangkat lain yang masih login akun itu. Jangan pakai tool bypass apa pun."},
+    no:{ref:"Coba cek: email pemulihan di HP lain, riwayat pembelian Play Store, atau dus/nota (kadang ada alamat email). Kalau tidak ada sama sekali → bawa ke service center resmi dengan bukti kepemilikan (nota + KTP + dus). Mereka yang berhak memproses, bukan tool bypass."}},
+  no:{ref:"STOP — tanpa nota pembelian / dus HP, jangan proses pemulihan akun HP ini. Arahkan pelanggan ke service center resmi dengan membawa nota/dus + KTP."}}},
+{id:"sinyal", icon:"📶", title:"Tidak ada sinyal", desc:"Sinyal hilang / darurat saja",
+ flow:{q:"Apakah SIM terdeteksi (nama operator muncul di pengaturan SIM)?",
+  yes:{q:"Apakah mode pesawat pernah aktif / sudah coba restart?",
+    yes:{q:"Apakah SIM yang sama berfungsi di HP lain?",
+      yes:{ref:"Masalah di HP: cek APN (Pengaturan → Koneksi → Jaringan seluler → Nama Titik Akses → reset ke default), lalu Reset Pengaturan Jaringan. Kalau tetap: cek IMEI dengan *#06# — bila IMEI kosong/invalid → perlu flash / teknisi."},
+      no:{ref:"Masalah di SIM/operator: ganti SIM baru di gerai operator (bawa KTP). Cek juga masa aktif & apakah ada gangguan operator di daerah itu."}},
+    no:{ref:"Matikan mode pesawat, restart HP, lalu cek lagi. Sering kali hanya mode pesawat nyangkut."}},
+  no:{q:"Sudah coba cabut-pasang SIM & bersihkan tray SIM?",
+    yes:{ref:"Coba SIM lain di HP ini. Kalau SIM lain juga tidak terdeteksi → kemungkinan slot SIM rusak / IC sinyal. Bawa ke teknisi."},
+    no:{ref:"Matikan HP, keluarkan tray SIM pakai ejector (lihat Gambar 7), bersihkan kuningan SIM dengan kain kering, pasang kembali dengan benar, nyalakan HP."}}}},
+{id:"wifi", icon:"📡", title:"WiFi tidak bisa / tidak terhubung", desc:"WiFi tidak nyala atau gagal tersambung",
+ flow:{q:"Apakah WiFi bisa dinyalakan (tombol tidak abu-abu)?",
+  yes:{q:"Apakah WiFi lain (hotspot HP lain) bisa tersambung?",
+    yes:{ref:"Masalah di router: restart router, cek sandi WiFi, lupakan jaringan lalu sambung ulang. Kalau router 5GHz-only dan HP lama, pakai 2.4GHz."},
+    no:{q:"Apakah mode Hemat Daya / mode Pesawat aktif?",
+      yes:{ref:"Matikan mode pesawat & hemat daya, lalu coba lagi. Lalu: Pengaturan → WiFi → jaringan → Lupakan → sambung ulang dengan sandi yang benar."},
+      no:{sol:"reset-jaringan"}}},
+  no:{q:"Apakah HP pernah jatuh / kena air?",
+    yes:{ref:"Kemungkinan IC WiFi / antena lepas. Bawa ke teknisi."},
+    no:{ref:"Restart HP. Kalau masih abu-abu → coba Safe Mode: kalau di Safe Mode WiFi nyala, ada aplikasi yang mengganggu. Kalau tetap tidak nyala → reset pengaturan jaringan, terakhir factory reset (backup dulu)."}}}},
+{id:"baterai", icon:"🔋", title:"Baterai boros / mati mendadak", desc:"Cepat habis atau mati di 20-30%",
+ flow:{q:"Apakah HP mati mendadak padahal baterai masih 20-40%?",
+  yes:{ref:"Baterai sudah aus (drop). Cek di tab Alat → Info Baterai: suhu & kesehatan. Solusi: ganti baterai ori / berkualitas. Sementara: jangan pakai HP sampai 0%, cas sebelum 20%."},
+  no:{q:"Apakah ada aplikasi yang memakai baterai besar di Pengaturan → Baterai?",
+    yes:{ref:"Batasi aplikasi itu (Baterai → aplikasi → Batasi background), update aplikasinya, atau hapus bila tidak penting. Matikan juga: kecerahan auto, GPS selalu aktif, sinkronisasi berlebih."},
+    no:{q:"Apakah HP terasa panas saat dipakai ringan?",
+      yes:{ref:"Panas + boros = kemungkinan aplikasi nakal / sistem error / baterai menggelembung. Cek casing belakang: bila menggelembung, JANGAN dicas, segera ganti baterai di teknisi."},
+      no:{ref:"Kalibrasi: pakai sampai 10%, cas penuh 100% tanpa putus (matikan HP saat cas). Kalau tetap boros setelah 2-3 hari → cek kesehatan baterai / ganti baterai."}}}}},
+{id:"sentuh", icon:"👆", title:"Layar sentuh tidak respon", desc:"Sebagian / semua sentuhan mati",
+ flow:{q:"Apakah layar retak / pernah jatuh?",
+  yes:{ref:"Kemungkinan LCD/touchscreen rusak. Coba restart paksa dulu (tahan Power 10-15 detik). Kalau sebagian area mati → perlu ganti LCD/touchscreen di teknisi. Backup segera selagi masih bisa (pakai mouse OTG bila perlu)."},
+  no:{q:"Apakah tidak respon hanya di aplikasi tertentu?",
+    yes:{ref:"Hapus cache aplikasi itu. Kalau tetap: update / install ulang aplikasinya."},
+    no:{q:"Apakah memakai pelindung layar / casing tebal?",
+      yes:{ref:"Lepas pelindung layar & casing, bersihkan layar dengan kain microfiber kering, coba lagi. Aktifkan 'Sensitivitas sentuhan' (Samsung: Pengaturan → Tampilan) bila ada."},
+      no:{ref:"Restart paksa (Power 10-15 detik). Lalu coba Safe Mode: kalau di Safe Mode normal → aplikasi penyebabnya, hapus aplikasi terakhir. Kalau tetap → wipe cache, terakhir factory reset (backup dulu)."}}}}},
+{id:"panas", icon:"🌡️", title:"HP cepat panas", desc:"Panas saat dipakai ringan",
+ flow:{q:"Apakah panas saat mengecas?",
+  yes:{ref:"Normal bila hangat saat fast charging. Tapi kalau sangat panas: ganti charger & kabel ori, jangan main game sambil cas, lepas casing. Kalau tetap sangat panas → baterai/chip cas bermasalah, bawa ke teknisi."},
+  no:{q:"Apakah panas setelah update / install aplikasi baru?",
+    yes:{ref:"Update aplikasi & sistem, restart HP, lalu cek pemakaian baterai: aplikasi yang boros CPU biasanya penyebabnya. Hapus aplikasi mencurigakan."},
+    no:{ref:"Tutup aplikasi background, matikan GPS/Bluetooth bila tidak dipakai, turunkan kecerahan. Kalau panas terus + baterai boros → cek baterai menggelembung (lihat gejala baterai) atau bawa ke teknisi."}}}},
+{id:"kamera", icon:"📷", title:"Kamera error / blur", desc:"Kamera gagal dibuka / foto buram",
+ flow:{q:"Apakah muncul pesan 'Kamera gagal' / aplikasi langsung tertutup?",
+  yes:{q:"Apakah kamera bisa dibuka di Safe Mode?",
+    yes:{ref:"Aplikasi pihak ketiga mengganggu. Hapus cache & data aplikasi Kamera (Pengaturan → Aplikasi → Kamera → Penyimpanan), lalu hapus aplikasi kamera lain yang baru diinstall."},
+    no:{ref:"Restart HP, hapus cache aplikasi Kamera. Kalau tetap → update sistem. Terakhir factory reset (backup dulu). Kalau masih gagal → modul kamera rusak, bawa ke teknisi."}},
+  no:{ref:"Bersihkan lensa luar & dalam (kaca pelindung) dengan kain microfiber. Lepas casing yang menutup lensa. Matikan mode malam/AI lalu tes lagi. Kalau tetap blur → modul kamera / OIS rusak, bawa ke teknisi."}}},
+{id:"suara", icon:"🔊", title:"Speaker / mic tidak bunyi", desc:"Tidak ada suara atau lawan bicara tak dengar",
+ flow:{q:"Apakah masalah di speaker (tidak ada suara) atau mic (lawan bicara tak dengar)?",
+  yes:{ref:"SPEAKER: cek volume media, matikan Bluetooth (suara bisa lari ke earbud), bersihkan lubang speaker dengan sikat halus kering, tes di Safe Mode. Kalau tetap bisu → speaker rusak, bawa ke teknisi."},
+  no:{ref:"MIC: bersihkan lubang mic (jangan tusuk dalam), lepas casing, tes rekam suara. Kalau rekaman bisu → mic rusak / flex putus, bawa ke teknisi. Catatan: lubang mic kecil — jangan tertukar dengan lubang ejector SIM."}}},
+{id:"penuh", icon:"💾", title:"Penyimpanan penuh", desc:"Tidak bisa install / foto gagal disimpan",
+ flow:{q:"Apakah ada file besar (video / WhatsApp) yang bisa dipindah?",
+  yes:{sol:"bersih-penyimpanan"},
+  no:{q:"Apakah ada banyak aplikasi yang tidak dipakai?",
+    yes:{ref:"Hapus aplikasi yang tidak dipakai (Pengaturan → Aplikasi → urutkan ukuran). Hapus juga cache WhatsApp & browser. Pindahkan foto/video ke kartu memori / Google Foto bila masih bisa."},
+    no:{sol:"bersih-penyimpanan"}}}},
+{id:"fc", icon:"⚠️", title:"Aplikasi sering force close", desc:"Aplikasi menutup sendiri",
+ flow:{q:"Apakah terjadi di satu aplikasi saja?",
+  yes:{ref:"Hapus cache & data aplikasi itu, update ke versi terbaru. Kalau masih: hapus lalu install ulang. Cek juga apakah aplikasi butuh Android versi lebih baru."},
+  no:{q:"Apakah penyimpanan hampir penuh?",
+    yes:{sol:"bersih-penyimpanan"},
+    no:{ref:"Update sistem & semua aplikasi, lalu wipe cache partition via Recovery. Kalau semua aplikasi force close setelah update sistem → factory reset (backup dulu)."}}}}
+];
+
+/* ======= DATA SOLUSI ======= */
+const SOLUTIONS = [
+{id:"wipe-cache", title:"Wipe Cache Partition (tanpa hapus data)", warn:"Aman: tidak menghapus foto/aplikasi. Lakukan setelah update sistem / bootloop / lemot.",
+ steps:["Matikan HP sepenuhnya.","Masuk Recovery Mode: tahan <b>Vol + + Power</b> bersamaan sampai logo muncul, lalu lepas Power (tetap tahan Vol +). Samsung baru: colok kabel USB ke PC dulu, lalu Vol + + Power. (Lihat Gambar 1)","Di menu Recovery, pakai <b>Vol −</b> untuk turun ke <b>\"Wipe cache partition\"</b>, tekan <b>Power</b> untuk pilih. (Lihat Gambar 2)","Pilih <b>Yes</b>, tunggu sampai selesai.","Pilih <b>\"Reboot system now\"</b>.","HP nyala normal. Kalau masih bootloop, lanjut ke Factory Reset."],
+ diagram:"recoveryScreen"},
+{id:"reset-recovery", title:"Factory Reset via Recovery (data HILANG)", warn:"MENGHAPUS SEMUA DATA: foto, kontak, aplikasi, akun. Backup dulu bila HP masih bisa menyala. Setelah reset, HP meminta akun Google/Samsung ASLI pemiliknya (FRP) — pastikan pelanggan ingat akunnya sebelum reset! Untuk HP TERKUNCI: cek dulu nota pembelian / dus HP — tanpa bukti kepemilikan, JANGAN reset, arahkan ke service center resmi.",
+ steps:["Ingatkan pelanggan: data akan hilang. Backup foto/kontak bila masih bisa.","Matikan HP. Masuk Recovery Mode (Vol + + Power).","Pilih <b>\"Wipe data/factory reset\"</b> pakai Vol − lalu Power.","Pilih <b>\"Factory data reset\" / Yes</b>, tunggu selesai.","Pilih <b>\"Reboot system now\"</b>.","HP masuk setup awal. Login dengan akun Google/Samsung ASLI pemiliknya. Bila pelanggan lupa akunnya → ikuti panduan Lupa Akun (pemulihan resmi), JANGAN bypass."],
+ diagram:"recoveryScreen"},
+{id:"safe-mode", title:"Safe Mode (cek aplikasi penyebab)", warn:"Safe Mode hanya menjalankan aplikasi bawaan. Cocok untuk cari tahu apakah masalah dari aplikasi yang diinstall.",
+ steps:["Tekan & tahan tombol <b>Power</b> sampai menu daya muncul.","Tekan & tahan opsi <b>\"Matikan\" / \"Power off\"</b> di layar sampai muncul \"Reboot ke Safe Mode\" → OK. (Samsung: tekan Power, lalu tekan & tahan \"Matikan\".)","Di Safe Mode (tulisan Safe Mode di pojok), tes gejala: hang / WiFi / sentuh / kamera.","Bila gejala HILANG di Safe Mode → penyebabnya aplikasi pihak ketiga. Hapus aplikasi terakhir yang diinstall.","Keluar Safe Mode: restart HP seperti biasa."],
+ diagram:null},
+{id:"flash-stock", title:"Flash Firmware Stock (butuh PC/laptop)", warn:"RISIKO TINGGI: firmware salah = HP mati total (brick). Cocokkan model persis (misal SM-A505F, bukan sekadar A50). Baterai minimal 50%. Jangan cabut kabel saat proses jalan.",
+ steps:["Siapkan laptop + kabel data ORI + firmware stock model yang PERSIS sama (unduh dari situs resmi / layanan firmware terpercaya — samakan kode model & region).","Backup data bila masih bisa — flash menghapus data.","Masuk Mode Download (Samsung: Vol − + Power, lalu Vol + saat peringatan) atau Fastboot (Xiaomi/Pixel: Vol − + Power). (Lihat Gambar 3 & 4)","Colok HP ke laptop dengan kabel data ori. (Lihat Gambar 6)","Samsung: buka tool flash resmi/teknisi (Odin — tool internal Samsung; Smart Switch resmi untuk update: samsung.com). MediaTek: SP Flash Tool (spflashtool.com) atau MTKClient (github.com/bkerler/mtkclient).","Muat firmware, mulai flash, TUNGGU sampai selesai & HP restart sendiri. Jangan cabut kabel.","HP setup awal. Login akun asli pemiliknya."],
+ diagram:"cable"},
+{id:"reset-jaringan", title:"Reset Pengaturan Jaringan", warn:"Menghapus semua WiFi tersimpan, Bluetooth terpasang, dan APN kustom. Catat sandi WiFi dulu.",
+ steps:["Buka Pengaturan → Manajemen Umum / Sistem → Reset.","Pilih <b>\"Reset pengaturan jaringan\"</b>.","Konfirmasi. HP restart.","Sambung ulang WiFi & Bluetooth, cek sinyal & APN otomatis dari operator."],
+ diagram:null},
+{id:"bersih-penyimpanan", title:"Membersihkan Penyimpanan Penuh", warn:"Hapus hanya file yang dikenali. Jangan hapus folder sistem (Android/data sembarangan) — bisa merusak aplikasi.",
+ steps:["Pengaturan → Perawatan Perangkat / Penyimpanan → lihat apa yang paling besar.","Hapus cache aplikasi besar (WhatsApp, browser, galeri) — cache aman dihapus.","Pindahkan foto/video ke kartu memori atau Google Foto, lalu hapus dari HP.","Hapus file unduhan lama & video WhatsApp yang sudah tidak perlu (WhatsApp → Media).","Hapus aplikasi yang tidak dipakai, urutkan dari yang terbesar.","Target: sisakan minimal 2–3 GB kosong agar sistem lancar."],
+ diagram:null},
+{id:"backup", title:"Backup Data Sebelum Reset/Flash", warn:"Lakukan SELAGI HP masih bisa menyala. Setelah reset, data tidak bisa kembali.",
+ steps:["Foto/video: Google Foto (backup otomatis) atau salin ke laptop / kartu memori.","Kontak: pastikan tersimpan di akun Google (Kontak → Pengaturan → akun Google), bukan hanya di HP.","Chat WhatsApp: WhatsApp → Pengaturan → Chat → Cadangkan ke Google Drive.","File penting: salin ke laptop via kabel USB (mode Transfer File) atau ke kartu memori.","Catat: akun Google & sandi, akun Samsung/Mi, sandi WiFi — pelanggan HARUS ingat ini setelah reset."],
+ diagram:null},
+{id:"download-mode", title:"Masuk Download / Fastboot Mode", warn:"Mode ini untuk flash firmware. Jangan masuk sembarangan — salah tekan bisa memulai proses yang tidak diinginkan.",
+ steps:["Samsung Download Mode: matikan HP → tahan <b>Vol − + Power</b> → saat layar peringatan muncul, tekan <b>Vol +</b> untuk lanjut. (Lihat Gambar 3)","Xiaomi/Pixel Fastboot: matikan HP → tahan <b>Vol − + Power</b> sampai logo Fastboot muncul. (Lihat Gambar 4)","Keluar dari mode: tahan Power 10 detik sampai HP restart.","Bila HP tidak merespons kombinasi tombol, coba colok kabel USB ke PC dulu lalu ulangi."],
+ diagram:"downloadMode"},
+{id:"charge-path", title:"Diagnosis Jalur Charging (pakai skema)", warn:"Hati-hati: ukur hanya bila paham dasar listrik. Jangan colok charger sambil board terbuka tanpa pengaman. Baterai menggelembung = ganti, jangan dicas.",
+ steps:["Cek charger & kabel lain yang terbukti bagus, dan port charger HP (bersihkan debu dengan sikat halus kering).","Cek arus cas: pakai USB tester / ampere meter — arus normal 1–2A (fast charging lebih). Arus 0A = jalur putus / IC cas rusak.","Ukur tegangan di konektor baterai (lihat Gambar 8): harus ada ~3,7–4,2V saat dicas. 0V = jalur dari port ke IC cas putus.","Cek konektor cas (flex) & jalur VBUS ke IC charging. Konektor longgar / korosi = ganti flex konektor cas.","Bila tegangan masuk IC tapi tidak keluar ke baterai → IC charging rusak → ganti IC (teknisi level chip).","Bila semua jalur bagus tapi HP tetap tidak mengisi → coba baterai lain yang sehat untuk memastikan."],
+ diagram:"chargingPath"},
+{id:"testpoint", title:"Test Point & Mode Servis (EDL/BROM)", warn:"HANYA untuk teknisi berpengalaman. Test point salah = board mati total. Letak test point BERBEDA tiap model — wajib cek skema/service manual model itu. EDL Qualcomm sering butuh akun resmi (firehose) — bila tidak ada, rujuk service center.",
+ steps:["Pastikan dulu cara normal gagal: Download Mode / Fastboot / Recovery semua tidak bisa masuk.","Cari letak test point model itu di service manual / skema resmi model tersebut (lihat Gambar 9 untuk konsepnya).","Buka back cover, lepas baterai (cabut konektor baterai dulu).","Hubungkan test point ke GND dengan pinset, lalu colok kabel USB ke PC — HP terdeteksi sebagai port servis (Qualcomm 9008 / MediaTek BROM).","Lepas pinset setelah terdeteksi, lalu flash pakai tool resmi (Mi Flash / SP Flash Tool / MTKClient) dengan firmware model persis.","Bila HP tidak terdeteksi juga → kemungkinan IC / CPU rusak → rujuk teknisi level chip."],
+ diagram:"testPoint"},
+{id:"bongkar", title:"Bongkar HP dengan Aman", warn:"Buka HP bisa menghanguskan garansi. Selalu cabut konektor baterai DULU sebelum melepas flex lain. Jangan congkel baterai dengan benda tajam (bisa terbakar).",
+ steps:["Matikan HP, keluarkan tray SIM & kartu memori.","Panaskan back cover (heat gun / hair dryer) 1–2 menit agar lem melunak, lalu seset pelan dengan plastik tipis (lihat Gambar 10).","Lepas semua baut, catat posisinya (baut beda panjang!).","Cabut konektor BATERAI dulu, baru flex lain (LCD, charger, kamera).","Kerjakan perbaikan, lalu rakit balik urutan terbalik. Tes nyala SEBELUM lem back cover dipasang kembali.","Bila ada flex sobek / baut hilang → ganti part, jangan dipaksa."],
+ diagram:"disassembly"},
+{id:"sinyal-rf", title:"Diagnosis Sinyal / Jalur RF", warn:"Perbaikan RF butuh alat ukur & pengalaman. Panduan ini untuk diagnosis awal saja.",
+ steps:["Cek SIM di HP lain (pastikan SIM & operator sehat) dan cek IMEI (*#06#) — IMEI kosong = masalah baseband.","Cek APN & Reset Pengaturan Jaringan (lihat Solusi).","Buka HP (lihat Bongkar Aman): cek kabel antena / konektor RF — sering lepas setelah jatuh.","Cek jalur antena → IC RF → baseband (lihat Gambar 11). Antena putus = ganti kabel antena; IC RF rusak = teknisi level chip.","Setelah perbaikan, tes sinyal di 2 lokasi berbeda (dalam & luar ruangan)."],
+ diagram:"signalPath"}
+];
+
+/* ======= CATATAN MEREK, PERINTAH, LINK RESMI, PERALATAN ======= */
+const BRANDS = [
+["Samsung","Recovery: Vol + + Power (colok USB ke PC dulu di seri baru). Download Mode: Vol − + Power lalu Vol +. Akun: Samsung account + Find My Mobile (findmymobile.samsung.com). Update/flash resmi: Smart Switch (samsung.com)."],
+["Xiaomi / Redmi / POCO","Recovery: Vol + + Power. Fastboot: Vol − + Power. Akun Mi: account.xiaomi.com, lacak di i.mi.com. Unlock bootloader resmi butuh izin Mi Unlock (data hilang)."],
+["Oppo / Realme","Recovery: Vol − + Power (lepas Power saat logo, tahan Vol −). Akun: HeyTap / realme account. Update via Pengaturan → Pembaruan perangkat lunak."],
+["Vivo / iQOO","Recovery: Vol + + Power. Akun vivo. Update via Pengaturan → Pembaruan sistem."],
+["Infinix / Tecno / Itel","Recovery: Vol + + Power. Sistem XOS/HiOS. Akun: akun Infinix (bila ada). Update via Pengaturan → Pembaruan sistem."],
+["Google Pixel","Recovery: Power + Vol −, lalu pilih Recovery. Fastboot: Power + Vol −. Akun Google + Find My Device."],
+["Asus / lainnya","Recovery umumnya Vol + + Power atau Vol − + Power. Cek panduan resmi mereknya bila berbeda."]
+];
+const CMDS = [
+["adb devices","Cek HP terdeteksi PC (USB debugging aktif)"],
+["adb reboot recovery","Restart HP ke Recovery Mode"],
+["adb reboot bootloader","Restart HP ke Fastboot/Bootloader"],
+["adb reboot","Restart HP biasa"],
+["fastboot devices","Cek HP di Fastboot Mode"],
+["fastboot reboot","Restart HP dari Fastboot"],
+["adb shell getprop ro.build.version.release","Cek versi Android HP target"],
+["adb backup -apk -shared -all -f backup.ab","Backup (Android lama, butuh konfirmasi di HP)"]
+];
+const LINKS = [
+["Pemulihan Akun Google","accounts.google.com/signin/recovery","Lupa sandi / akun Google — jalur resmi."],
+["Google Find My Device","google.com/android/find","Lacak / kunci / hapus HP Android milik sendiri."],
+["Akun Samsung","account.samsung.com","Pemulihan akun Samsung."],
+["Samsung Find My Mobile","findmymobile.samsung.com","Lacak / kunci HP Samsung milik sendiri."],
+["Samsung Smart Switch","samsung.com/global/galaxy/apps/smart-switch/","Update & pindah data Samsung resmi (PC)."],
+["Dukungan Samsung Indonesia","samsung.com/id/support/","Service center & panduan resmi Samsung."],
+["Akun Xiaomi","account.xiaomi.com","Pemulihan akun Mi."],
+["Mi Cloud — Find Device","i.mi.com","Lacak HP Xiaomi milik sendiri."],
+["Dukungan OPPO Indonesia","oppo.com/id/support/","Panduan & service center OPPO."],
+["Dukungan realme Indonesia","realme.com/id/support/","Panduan & service center realme."],
+["Dukungan vivo Indonesia","vivo.com/id/support/","Panduan & service center vivo."],
+["MTKClient (open source)","github.com/bkerler/mtkclient","Tool flash MediaTek gratis (PC/Linux, Python)."],
+["SP Flash Tool","spflashtool.com","Tool flash MediaTek resmi (PC)."],
+["Android Platform Tools (ADB/Fastboot)","developer.android.com/studio/releases/platform-tools","Unduhan ADB & Fastboot resmi Google (PC)."]
+];
+const EQUIP = ["Laptop + charger laptop","Kabel data USB-C ori","Kabel data micro-USB ori","Kabel OTG","Charger HP + powerbank","SIM ejector / klip kertas","Obeng set HP (precision)","Pinset","Kain microfiber + cairan pembersih layar","Senter kecil","Kartu SIM cadangan","Kartu memori microSD","HP cadangan (untuk tes SIM/akun)","Catatan + pulpen","Sarung tangan anti-statis","Lem LCD / double tape (bila bongkar)"];
+const QUICKTEST = ["Layar menyala normal","Sentuhan semua area respon","Speaker bunyi jelas","Mic merekam jelas","Kamera depan & belakang","Getar (vibrator)","WiFi tersambung","Bluetooth tersambung","SIM terdeteksi + sinyal","Tombol Power berfungsi","Tombol Volume berfungsi","Port charger mengisi daya","Sensor sidik jari / wajah","GPS terkunci"];
+
+/* ======= MESIN APLIKASI ======= */
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function showTab(name){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("on"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));
+  el("tab-"+name).classList.add("on"); el("tabbtn-"+name).classList.add("on");
+  window.scrollTo(0,0);
+}
+function renderGrid(filter){
+  const g = el("symgrid"); g.innerHTML = "";
+  SYMPTOMS.filter(s=>!filter || (s.title+" "+s.desc).toLowerCase().includes(filter.toLowerCase())).forEach(s=>{
+    const b = document.createElement("button"); b.className = "sym";
+    b.innerHTML = "<b>"+s.icon+" "+esc(s.title)+"</b><span>"+esc(s.desc)+"</span>";
+    b.onclick = ()=>startFlow(s.id);
+    g.appendChild(b);
+  });
+  if(!g.children.length) g.innerHTML = "<p class='muted'>Tidak ada gejala yang cocok. Coba kata lain, misal: bootloop, sinyal, baterai.</p>";
+}
+function doSearch(q){ if(el("tab-diag").classList.contains("on")) renderGrid(q); }
+let curSym=null, curNode=null, path=[];
+function startFlow(id){
+  curSym = SYMPTOMS.find(s=>s.id===id); curNode = curSym.flow; path=[curSym.title];
+  el("home-diag").classList.add("hidden"); el("flow-diag").classList.remove("hidden");
+  renderNode();
+}
+function backHome(){ el("flow-diag").classList.add("hidden"); el("home-diag").classList.remove("hidden"); renderGrid(el("search").value); }
+function renderNode(){
+  const c = el("flowcard");
+  let html = "<h2>"+curSym.icon+" "+esc(curSym.title)+"</h2><div class='flowpath'>"+path.map(esc).join(" → ")+"</div>";
+  if(curNode.q){
+    html += "<p style='font-size:17px;font-weight:700'>"+curNode.q+"</p>";
+    html += "<button class='btn' onclick='answer(true)'>Ya</button><button class='btn alt' onclick='answer(false)'>Tidak</button>";
+    html += "<p class='muted'>Jawab sesuai kondisi HP pelanggan yang sebenarnya.</p>";
+  } else if(curNode.sol){
+    const s = SOLUTIONS.find(x=>x.id===curNode.sol);
+    html += "<div class='okbox'><b>Solusi: "+esc(s.title)+"</b><br>"+esc(s.warn)+"</div>";
+    html += "<ol class='steps'>"+s.steps.map(x=>"<li>"+x+"</li>").join("")+"</ol>";
+    if(s.diagram && SVG[s.diagram]) html += SVG[s.diagram];
+    html += "<button class='btn' onclick='openSolution(\""+s.id+"\")'>Buka panduan lengkap</button> ";
+    html += "<button class='btn ghost' onclick='startFlow(\""+curSym.id+"\")'>Ulangi diagnosis</button>";
+    logHistory(curSym.title+" → "+s.title);
+  } else if(curNode.ref){
+    html += "<div class='warn'>"+curNode.ref+"</div>";
+    html += "<button class='btn ghost' onclick='startFlow(\""+curSym.id+"\")'>Ulangi diagnosis</button>";
+    logHistory(curSym.title+" → "+curNode.ref.slice(0,60)+"…");
+  }
+  c.innerHTML = html; window.scrollTo(0,0);
+}
+function answer(yes){
+  path.push(yes?"Ya":"Tidak");
+  curNode = yes ? curNode.yes : curNode.no;
+  renderNode();
+}
+function openSolution(id){
+  showTab("sol");
+  const s = SOLUTIONS.find(x=>x.id===id);
+  const list = el("sollist");
+  list.innerHTML = "";
+  list.appendChild(solutionCard(s, true));
+  SOLUTIONS.filter(x=>x.id!==id).forEach(x=>list.appendChild(solutionCard(x, false)));
+  window.scrollTo(0,0);
+}
+function solutionCard(s, open){
+  const d = document.createElement("div"); d.className = "card";
+  let h = "<h2>"+esc(s.title)+"</h2><div class='warn'>"+esc(s.warn)+"</div>";
+  h += "<ol class='steps'>"+s.steps.map(x=>"<li>"+x+"</li>").join("")+"</ol>";
+  if(s.diagram && SVG[s.diagram]) h += SVG[s.diagram];
+  d.innerHTML = h; return d;
+}
+function renderSolutions(){
+  const list = el("sollist"); list.innerHTML = "";
+  SOLUTIONS.forEach(s=>list.appendChild(solutionCard(s,false)));
+  const b = document.createElement("div"); b.className = "card";
+  b.innerHTML = "<h2>Catatan per merek</h2><table>"+BRANDS.map(x=>"<tr><td>"+esc(x[0])+"</td><td>"+esc(x[1])+"</td></tr>").join("")+"</table>";
+  list.appendChild(b);
+}
+/* ---- Alat ---- */
+function bridge(){ return (typeof AndroidTool !== "undefined") ? AndroidTool : null; }
+function showDeviceInfo(){
+  const out = el("toolout");
+  const b = bridge();
+  if(!b){ out.innerHTML = "<div class='warn'>Info perangkat hanya tampil di aplikasi Android (bukan di browser).</div>"; return; }
+  try{
+    const o = JSON.parse(b.getDeviceInfo());
+    out.innerHTML = "<h3>📱 Info perangkat ini</h3><table>"+Object.keys(o).map(k=>"<tr><td>"+esc(k)+"</td><td>"+esc(o[k])+"</td></tr>").join("")+"</table><p class='muted'>Data diambil langsung dari HP ini — cocokkan dengan keluhan pelanggan (misal RAM penuh, penyimpanan penuh).</p>";
+  }catch(e){ out.innerHTML = "<div class='danger'>Gagal membaca info perangkat.</div>"; }
+}
+function showBatteryInfo(){
+  const out = el("toolout");
+  const b = bridge();
+  if(!b){ out.innerHTML = "<div class='warn'>Info baterai hanya tampil di aplikasi Android (bukan di browser).</div>"; return; }
+  try{
+    const o = JSON.parse(b.getBatteryInfo());
+    out.innerHTML = "<h3>🔋 Info baterai</h3><table>"+Object.keys(o).map(k=>"<tr><td>"+esc(k)+"</td><td>"+esc(o[k])+"</td></tr>").join("")+"</table><p class='muted'>Baterai panas berlebih / kesehatan buruk + mati mendadak = indikasi ganti baterai.</p>";
+  }catch(e){ out.innerHTML = "<div class='danger'>Gagal membaca info baterai.</div>"; }
+}
+function renderCmds(){
+  el("cmdlist").innerHTML = CMDS.map((c,i)=>"<div class='cmd'><span>"+esc(c[0])+"<br><small style='color:#9ca3af'>"+esc(c[1])+"</small></span><button class='btn small' onclick='copyCmd("+i+")'>Salin</button></div>").join("");
+}
+function copyCmd(i){
+  const t = CMDS[i][0];
+  const b = bridge();
+  if(b) b.copyText(t);
+  else if(navigator.clipboard) navigator.clipboard.writeText(t);
+}
+function renderQuickTest(){
+  const saved = JSON.parse(localStorage.getItem("psg_quick")||"{}");
+  el("quicktest").innerHTML = QUICKTEST.map((t,i)=>"<label style='display:block;font-weight:400;color:#1f2937'><input type='checkbox' style='width:auto' "+(saved[i]?"checked":"")+" onchange='saveQuick("+i+",this.checked)'> "+esc(t)+"</label>").join("");
+}
+function saveQuick(i,v){ const s=JSON.parse(localStorage.getItem("psg_quick")||"{}"); s[i]=v; localStorage.setItem("psg_quick",JSON.stringify(s)); }
+/* ---- Pelanggan ---- */
+function loadCust(){ return JSON.parse(localStorage.getItem("psg_cust")||"[]"); }
+function saveCustomer(){
+  const n=el("c-nama").value.trim(), m=el("c-model").value.trim(), g=el("c-gejala").value.trim();
+  if(!n || !m){ alert("Isi minimal nama pelanggan dan merek/model HP."); return; }
+  const arr = loadCust();
+  arr.unshift({nama:n, model:m, gejala:g, tindak:el("c-tindak").value.trim(), biaya:el("c-biaya").value.trim(), status:el("c-status").value, bukti:el("c-bukti").checked, tgl:new Date().toLocaleString("id-ID")});
+  localStorage.setItem("psg_cust", JSON.stringify(arr));
+  ["c-nama","c-model","c-gejala","c-tindak","c-biaya"].forEach(id=>el(id).value="");
+  el("c-bukti").checked = false;
+  renderCust();
+}
+function renderCust(){
+  const arr = loadCust();
+  el("custlist").innerHTML = arr.length ? arr.map((c,i)=>"<div class='card' style='background:#f8fafc'><b>"+esc(c.nama)+"</b> — "+esc(c.model)+" <span class='chip'>"+esc(c.status)+"</span>"+(c.bukti?" <span class='chip'>✅ Nota/dus dicek</span>":" <span class='chip' style='background:#fee2e2;color:#991b1b'>⚠️ Nota/dus belum dicek</span>")+"<br><span class='muted'>"+esc(c.tgl)+"</span><br>Gejala: "+esc(c.gejala||"-")+"<br>Tindakan: "+esc(c.tindak||"-")+"<br>Biaya: Rp"+esc(c.biaya||"0")+" <button class='btn ghost small' style='float:right' onclick='delCust("+i+")'>Hapus</button></div>").join("") : "<p class='muted'>Belum ada catatan pelanggan.</p>";
+}
+function delCust(i){ const a=loadCust(); a.splice(i,1); localStorage.setItem("psg_cust",JSON.stringify(a)); renderCust(); }
+function logHistory(txt){
+  const h = JSON.parse(localStorage.getItem("psg_hist")||"[]");
+  h.unshift(new Date().toLocaleString("id-ID")+" — "+txt);
+  localStorage.setItem("psg_hist", JSON.stringify(h.slice(0,30)));
+  renderHist();
+}
+function renderHist(){
+  const h = JSON.parse(localStorage.getItem("psg_hist")||"[]");
+  el("histlist").innerHTML = h.length ? "<ul>"+h.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>" : "<p class='muted'>Belum ada diagnosis. Riwayat tercatat otomatis saat diagnosis selesai.</p>";
+}
+/* ---- Peralatan ---- */
+function renderEquip(){
+  const saved = JSON.parse(localStorage.getItem("psg_equip")||"{}");
+  el("equip").innerHTML = EQUIP.map((t,i)=>"<label style='display:block;font-weight:400;color:#1f2937'><input type='checkbox' style='width:auto' "+(saved[i]?"checked":"")+" onchange='saveEquip("+i+",this.checked)'> "+esc(t)+"</label>").join("");
+}
+function saveEquip(i,v){ const s=JSON.parse(localStorage.getItem("psg_equip")||"{}"); s[i]=v; localStorage.setItem("psg_equip",JSON.stringify(s)); }
+function resetEquip(){ localStorage.removeItem("psg_equip"); renderEquip(); }
+/* ---- Link resmi ---- */
+function renderLinks(){
+  el("links").innerHTML = LINKS.map(l=>"<div style='padding:8px 0;border-bottom:1px solid #e5e7eb'><b>"+esc(l[0])+"</b><br><a href='https://"+esc(l[1])+"' onclick='openExt(event,\"https://"+esc(l[1])+"\")'>"+esc(l[1])+"</a><br><span class='muted'>"+esc(l[2])+"</span></div>").join("");
+}
+function openExt(e,url){ e.preventDefault(); const b=bridge(); if(b) b.openLink(url); else window.open(url,"_blank"); }
+/* ======= SKEMA TAMBAHAN (diagram umum buatan sendiri) ======= */
+Object.assign(SVG, {
+chargingPath: `<div class="diagram"><svg viewBox="0 0 360 200" width="360" height="200">
+<rect x="10" y="10" width="340" height="180" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="24" y="80" width="58" height="40" rx="6" fill="#0f766e"/><text x="53" y="98" fill="#fff" font-size="10" text-anchor="middle">CHARGER</text><text x="53" y="112" fill="#ccfbf1" font-size="9" text-anchor="middle">5V / 9V</text>
+<rect x="108" y="80" width="58" height="40" rx="6" fill="#fff" stroke="#0f766e"/><text x="137" y="98" fill="#1f2937" font-size="10" text-anchor="middle">PORT USB</text><text x="137" y="112" fill="#6b7280" font-size="9" text-anchor="middle">VBUS 5V</text>
+<rect x="192" y="80" width="58" height="40" rx="6" fill="#fff" stroke="#0f766e"/><text x="221" y="98" fill="#1f2937" font-size="10" text-anchor="middle">IC CAS</text><text x="221" y="112" fill="#6b7280" font-size="9" text-anchor="middle">charging IC</text>
+<rect x="276" y="80" width="58" height="40" rx="6" fill="#f59e0b"/><text x="305" y="98" fill="#1f2937" font-size="10" text-anchor="middle">BATERAI</text><text x="305" y="112" fill="#1f2937" font-size="9" text-anchor="middle">3,7–4,2V</text>
+<line x1="82" y1="100" x2="108" y2="100" stroke="#0f766e" stroke-width="3"/>
+<line x1="166" y1="100" x2="192" y2="100" stroke="#0f766e" stroke-width="3"/>
+<line x1="250" y1="100" x2="276" y2="100" stroke="#0f766e" stroke-width="3"/>
+<text x="180" y="150" font-size="11" fill="#0f766e" text-anchor="middle">Ukur VBUS di port → ukur keluar IC → ukur konektor baterai</text>
+<text x="180" y="168" font-size="10" fill="#6b7280" text-anchor="middle">Titik putus = komponen sebelum titik yang tidak ada tegangan</text>
+</svg><div class="cap">Gambar 8 — Skema umum jalur charging: charger → port USB → IC charging → baterai.</div></div>`,
+testPoint: `<div class="diagram"><svg viewBox="0 0 360 200" width="360" height="200">
+<rect x="10" y="10" width="340" height="180" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="60" y="40" width="240" height="110" rx="8" fill="#14532d"/>
+<circle cx="130" cy="80" r="10" fill="#f59e0b" stroke="#fff" stroke-width="2"/><text x="130" y="84" fill="#1f2937" font-size="9" text-anchor="middle">TP</text>
+<circle cx="230" cy="80" r="10" fill="#e5e7eb" stroke="#fff" stroke-width="2"/><text x="230" y="84" fill="#1f2937" font-size="9" text-anchor="middle">GND</text>
+<line x1="140" y1="80" x2="220" y2="80" stroke="#f59e0b" stroke-width="3" stroke-dasharray="5,4"/>
+<text x="180" y="125" fill="#fff" font-size="10" text-anchor="middle">Pinset: hubungkan TP → GND</text>
+<text x="180" y="140" fill="#bbf7d0" font-size="9" text-anchor="middle">sambil colok USB ke PC</text>
+<text x="180" y="170" font-size="11" fill="#dc2626" text-anchor="middle">Letak TP BERBEDA tiap model — cek skema model itu!</text>
+</svg><div class="cap">Gambar 9 — Konsep test point: hubungkan titik TP ke GND saat colok USB agar HP masuk mode servis (EDL/BROM).</div></div>`,
+disassembly: `<div class="diagram"><svg viewBox="0 0 360 210" width="360" height="210">
+<rect x="10" y="10" width="340" height="190" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<text x="180" y="32" font-size="11" fill="#0f766e" text-anchor="middle">Urutan bongkar yang aman:</text>
+<rect x="30" y="45" width="140" height="26" rx="6" fill="#0f766e"/><text x="100" y="62" fill="#fff" font-size="10" text-anchor="middle">1. SIM tray keluar</text>
+<rect x="190" y="45" width="140" height="26" rx="6" fill="#0f766e"/><text x="260" y="62" fill="#fff" font-size="10" text-anchor="middle">2. Panaskan back cover</text>
+<rect x="30" y="82" width="140" height="26" rx="6" fill="#0f766e"/><text x="100" y="99" fill="#fff" font-size="10" text-anchor="middle">3. Seset pelan</text>
+<rect x="190" y="82" width="140" height="26" rx="6" fill="#ef4444"/><text x="260" y="99" fill="#fff" font-size="10" text-anchor="middle">4. CABUT BATERAI DULU</text>
+<rect x="30" y="119" width="140" height="26" rx="6" fill="#fff" stroke="#0f766e"/><text x="100" y="136" fill="#1f2937" font-size="10" text-anchor="middle">5. Lepas flex lain</text>
+<rect x="190" y="119" width="140" height="26" rx="6" fill="#fff" stroke="#0f766e"/><text x="260" y="136" fill="#1f2937" font-size="10" text-anchor="middle">6. Kerjakan → rakit balik</text>
+<text x="180" y="170" font-size="10" fill="#6b7280" text-anchor="middle">Catat posisi baut — baut beda panjang!</text>
+<text x="180" y="186" font-size="10" fill="#dc2626" text-anchor="middle">Jangan congkel baterai dengan benda tajam</text>
+</svg><div class="cap">Gambar 10 — Urutan bongkar HP yang aman. Konektor baterai selalu dicabut paling dulu.</div></div>`,
+signalPath: `<div class="diagram"><svg viewBox="0 0 360 200" width="360" height="200">
+<rect x="10" y="10" width="340" height="180" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2"/>
+<rect x="24" y="80" width="58" height="40" rx="6" fill="#0f766e"/><text x="53" y="98" fill="#fff" font-size="10" text-anchor="middle">ANTENA</text>
+<rect x="108" y="80" width="58" height="40" rx="6" fill="#fff" stroke="#0f766e"/><text x="137" y="98" fill="#1f2937" font-size="10" text-anchor="middle">IC RF</text>
+<rect x="192" y="80" width="58" height="40" rx="6" fill="#fff" stroke="#0f766e"/><text x="221" y="98" fill="#1f2937" font-size="10" text-anchor="middle">BASEBAND</text>
+<rect x="276" y="80" width="58" height="40" rx="6" fill="#f59e0b"/><text x="305" y="98" fill="#1f2937" font-size="10" text-anchor="middle">CPU</text>
+<line x1="82" y1="100" x2="108" y2="100" stroke="#0f766e" stroke-width="3"/>
+<line x1="166" y1="100" x2="192" y2="100" stroke="#0f766e" stroke-width="3"/>
+<line x1="250" y1="100" x2="276" y2="100" stroke="#0f766e" stroke-width="3"/>
+<text x="180" y="150" font-size="11" fill="#0f766e" text-anchor="middle">Antena lepas → IC RF rusak → IMEI kosong</text>
+<text x="180" y="168" font-size="10" fill="#6b7280" text-anchor="middle">Cek berurutan dari antena ke dalam</text>
+</svg><div class="cap">Gambar 11 — Skema umum jalur sinyal: antena → IC RF → baseband → CPU.</div></div>`
+});
+
+/* ======= DAFTAR HP PER MODEL (populer; prosedur mengikuti keluarga merek) ======= */
+/* [merek, model, chipset, recovery, download/fastboot, tool berurutan, rute firmware, catatan] */
+const MODELS = [
+["Samsung","Galaxy A50 (SM-A505F)","Exynos 9610","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock SM-A505F 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","Model user sendiri — paling sering ditemui"],
+["Samsung","Galaxy A51 (SM-A515F)","Exynos 9611","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy A52 (SM-A525F)","Snapdragon 720G","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy A32 (SM-A325F)","Helio G80","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy A12 (SM-A125F)","Helio P35","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","Sering bootloop — cek dulu wipe cache"],
+["Samsung","Galaxy A13 (SM-A137F)","Exynos 850","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy A14 (SM-A145F)","Helio G80 / Exynos 1330","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","Cek varian chipset sebelum flash"],
+["Samsung","Galaxy A23 (SM-A235F)","Snapdragon 680","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy A54 (SM-A546E)","Exynos 1380","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy M12 (SM-M127F)","Exynos 850","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy M32 (SM-M325F)","Helio G80","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy S21 (SM-G991B)","Exynos 2100","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","Flagship — hati-hati, mahal"],
+["Samsung","Galaxy S22 (SM-S901E)","Snapdragon 8 Gen 1","Vol + + Power (colok USB ke PC)","Download: Vol − + Power lalu Vol +","1. Smart Switch 2. Samsung USB Driver 3. Firmware stock 4. Kabel ori 5. Laptop","Smart Switch / firmware stock","—"],
+["Samsung","Galaxy J2 Prime (SM-G530F)","MT6737T","Vol + + Power + Home","Download: Vol − + Home + Power","1. Samsung USB Driver 2. Firmware stock 3. Kabel ori 4. Laptop","Firmware stock","Model lama, tombol Home fisik"],
+["Samsung","Galaxy J7 Prime (SM-G610F)","Exynos 7870","Vol + + Power + Home","Download: Vol − + Home + Power","1. Samsung USB Driver 2. Firmware stock 3. Kabel ori 4. Laptop","Firmware stock","—"],
+["Xiaomi","Redmi Note 8","Snapdragon 665","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM Note 8 3. Platform-tools (ADB) 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","—"],
+["Xiaomi","Redmi Note 9","Helio G85","Vol + + Power","Fastboot: Vol − + Power (SP Flash bila mati total)","1. Mi Flash Tool 2. Fastboot ROM 3. SP Flash Tool + scatter (bila mati) 4. Kabel ori 5. Laptop","Mi Flash / SP Flash Tool","MTK — bisa SP Flash bila bootloop parah"],
+["Xiaomi","Redmi Note 10","Snapdragon 678","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM 3. Platform-tools 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","—"],
+["Xiaomi","Redmi Note 11","Snapdragon 680","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM 3. Platform-tools 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","—"],
+["Xiaomi","Redmi Note 12","Snapdragon 685","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM 3. Platform-tools 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","—"],
+["Xiaomi","Redmi Note 13","Snapdragon 685 / Helio G99","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM 3. Platform-tools 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","Cek varian chipset sebelum flash"],
+["Xiaomi","Redmi 9","Helio G80","Vol + + Power","Fastboot: Vol − + Power (SP Flash bila mati total)","1. SP Flash Tool + scatter 2. MTKClient (alternatif) 3. Driver VCOM 4. Kabel ori 5. Laptop","SP Flash Tool / MTKClient","MTK — SP Flash lebih cocok"],
+["Xiaomi","Redmi 10","Helio G88","Vol + + Power","Fastboot: Vol − + Power (SP Flash bila mati total)","1. SP Flash Tool + scatter 2. MTKClient (alternatif) 3. Driver VCOM 4. Kabel ori 5. Laptop","SP Flash Tool / MTKClient","MTK"],
+["Xiaomi","Redmi 12","Helio G88","Vol + + Power","Fastboot: Vol − + Power (SP Flash bila mati total)","1. SP Flash Tool + scatter 2. MTKClient (alternatif) 3. Driver VCOM 4. Kabel ori 5. Laptop","SP Flash Tool / MTKClient","MTK"],
+["Xiaomi","POCO X3","Snapdragon 732G","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM 3. Platform-tools 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","—"],
+["Xiaomi","POCO M3","Snapdragon 662","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM 3. Platform-tools 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","Sering mati total — cek baterai dulu"],
+["Xiaomi","Mi 11 Lite","Snapdragon 732G","Vol + + Power","Fastboot: Vol − + Power","1. Mi Flash Tool 2. Fastboot ROM 3. Platform-tools 4. Kabel ori 5. Laptop","Mi Flash / Recovery ROM","—"],
+["Oppo","A15","Helio P35","Vol − + Power","Fastboot: Vol − + Power / SP Flash","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Oppo","A16","Helio G35","Vol − + Power","Fastboot: Vol − + Power / SP Flash","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Oppo","A53","Snapdragon 460","Vol − + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Oppo","A54","Helio P35","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Oppo","A57","Helio G35","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Oppo","Reno 5","Snapdragon 720G","Vol − + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Oppo","Reno 6","Dimensity 900","Vol − + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Oppo","A77s","Snapdragon 680","Vol − + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Oppo","A3s","Snapdragon 450","Vol − + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Vivo","Y12","Helio P22","Vol + + Power","Fastboot: Vol − + Power / SP Flash","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Vivo","Y15","Helio P22","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Vivo","Y20","Snapdragon 460","Vol + + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Vivo","Y21","Helio P35","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Vivo","Y33s","Helio G80","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Vivo","V21","Dimensity 800U","Vol + + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Vivo","V23","Dimensity 920","Vol + + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Vivo","Y22","Helio G85","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Realme","C11","Helio G35","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Realme","C15","Helio G35","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Realme","C21","Helio G35","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Realme","C25","Helio G70","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Realme","Realme 8","Helio G95","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Realme","Realme 9","Snapdragon 680","Vol − + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Realme","Realme 10","Helio G99","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Realme","Narzo 50","Helio G96","Vol − + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool","MTK"],
+["Infinix","Hot 10","Helio G70","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Infinix","Hot 11","Helio G70","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Infinix","Hot 12","Helio G85","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Infinix","Note 10","Helio G85","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Infinix","Note 12","Helio G88","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Infinix","Smart 6","Helio A22","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Tecno","Spark 8","Helio P22","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Tecno","Spark 10","Helio G37","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Tecno","Pova 3","Helio G88","Vol + + Power","SP Flash via preloader","1. SP Flash Tool + scatter 2. Driver VCOM 3. Firmware stock 4. Kabel ori 5. Laptop","SP Flash Tool / Carlcare","MTK"],
+["Asus","Zenfone Max Pro M1","Snapdragon 636","Vol + + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Asus","Zenfone Max Pro M2","Snapdragon 660","Vol + + Power","Fastboot: Vol − + Power","1. Platform-tools 2. Firmware stock (OTA) 3. Kabel ori 4. Laptop","OTA resmi / recovery update","—"],
+["Google","Pixel 4a","Snapdragon 730G","Power + Vol −, pilih Recovery","Fastboot: Power + Vol −","1. Platform-tools 2. Factory image Google 3. Kabel ori 4. Laptop","Factory image resmi Google","—"]
+];
+
+/* ======= URUTAN TOOL PER PROSEDUR ======= */
+const TOOLORDERS = [
+{proc:"Flash Samsung (Download Mode)", note:"Wajib laptop. Cocokkan model persis.",
+ steps:[["1. Samsung Smart Switch (resmi)","Update & pindah data resmi — samsung.com/global/galaxy/apps/smart-switch/"],["2. Samsung Android USB Driver (resmi)","Agar laptop mengenali HP — developer.samsung.com/android-usb-driver"],["3. Firmware stock model persis","Samakan kode model (SM-...) & region. Salah firmware = brick."],["4. Odin (tool internal Samsung)","Tidak ada unduhan resmi publik. Bila tidak punya Odin, pakai Smart Switch atau rujuk service center resmi."],["5. Kabel data ori + laptop Windows","Colok langsung ke laptop, jangan via hub. Baterai HP minimal 50%."]]},
+{proc:"Flash MediaTek (SP Flash Tool / MTKClient)", note:"Untuk HP chipset MediaTek (Helio/Dimensity lama).",
+ steps:[["1. SP Flash Tool (resmi) — spflashtool.com","Atau MTKClient open source — github.com/bkerler/mtkclient"],["2. Driver MediaTek USB VCOM","Dari situs SP Flash Tool (Driver Auto Installer). Tanpa driver, HP tidak terdeteksi."],["3. Firmware + file scatter (.txt)","Scatter harus dari firmware model yang sama persis."],["4. Kabel data ori + laptop","Matikan HP, colok kabel, klik Download di SP Flash Tool."],["5. Backup dulu","Flash menghapus data. Minta pelanggan ingat akun Google-nya (FRP)."]]},
+{proc:"Flash Xiaomi (Fastboot / Mi Flash)", note:"Bootloader terkunci = butuh unlock resmi (data hilang).",
+ steps:[["1. Mi Flash Tool (resmi Xiaomi)","Tool flash fastboot resmi."],["2. Fastboot ROM model persis","Bukan Recovery ROM — samakan kode model."],["3. Platform-tools Google (ADB/Fastboot)","developer.android.com/studio/releases/platform-tools"],["4. Akun Mi (bila unlock bootloader)","Unlock resmi via Mi Unlock — data hilang, butuh izin & masa tunggu."],["5. Kabel data ori + laptop","Masuk Fastboot (Vol − + Power), colok, flash."]]},
+{proc:"Reset / Recovery (tanpa PC)", note:"Bisa dikerjakan di rumah klien, tanpa laptop.",
+ steps:[["1. Cek nota pembelian / dus HP","WAJIB untuk HP terkunci. Tanpa bukti → tolak / arahkan ke service center."],["2. Backup data","Selagi HP masih bisa menyala — foto, kontak, chat WhatsApp."],["3. Kombinasi tombol model itu","Lihat Daftar HP di atas — tiap model beda."],["4. Akun Google/Samsung asli pemilik","Setelah reset, HP meminta akun asli (FRP). Pastikan pelanggan ingat."]]},
+{proc:"Diagnosis Charging (pakai skema)", note:"Butuh alat ukur dasar.",
+ steps:[["1. Charger & kabel lain yang bagus","Pastikan dulu bukan chargernya yang rusak."],["2. USB tester / multimeter","Ukur arus (1–2A normal) & tegangan VBUS 5V."],["3. Obeng + pinset","Buka HP bila perlu cek konektor (lihat Bongkar Aman)."],["4. Skema jalur charging (Gambar 8)","Ukur berurutan: port → IC cas → konektor baterai."]]},
+{proc:"Ganti Baterai", note:"Baterai menggelembung = jangan dicas, segera ganti.",
+ steps:[["1. Baterai ori / berkualitas model persis","Baterai palsu cepat rusak & berisiko."],["2. Obeng set + alat pemanas","Panaskan back cover agar lem melunak."],["3. Lem LCD / double tape","Untuk rekatkan kembali back cover."],["4. Sarung tangan anti-statis","Lindungi board dari listrik statis."]]},
+{proc:"Test Point / EDL (kasus sulit)", note:"Hanya teknisi berpengalaman. Salah titik = board mati.",
+ steps:[["1. Skema / service manual model itu","Letak test point BERBEDA tiap model — jangan tebak (Gambar 9)."],["2. Pinset / kabel jumper","Hubungkan TP → GND saat colok USB."],["3. Laptop + tool flash (Mi Flash / SP Flash / MTKClient)","Flash firmware model persis setelah terdeteksi."],["4. Bila tidak ada skema / tidak terdeteksi","Rujuk teknisi level chip / service center resmi."]]}
+];
+
+/* ======= RENDER DAFTAR HP & URUTAN TOOL ======= */
+function renderModels(){
+  const q = (el("hp-search")?el("hp-search").value:"").toLowerCase();
+  const b = el("hp-brand")?el("hp-brand").value:"";
+  const brands = [...new Set(MODELS.map(m=>m[0]))];
+  const sel = el("hp-brand");
+  if(sel && sel.options.length<=1) brands.forEach(x=>{const o=document.createElement("option");o.value=x;o.textContent=x;sel.appendChild(o);});
+  const list = MODELS.filter(m=>(!b||m[0]===b)&&(!q||(m[0]+" "+m[1]+" "+m[2]).toLowerCase().includes(q)));
+  el("modellist").innerHTML = "<p class='muted'>Menampilkan "+list.length+" dari "+MODELS.length+" model.</p>" + list.map(m=>
+    "<div class='card'><h2>"+esc(m[0])+" "+esc(m[1])+"</h2><table>"+
+    "<tr><td>Chipset</td><td>"+esc(m[2])+"</td></tr>"+
+    "<tr><td>Recovery</td><td>"+esc(m[3])+"</td></tr>"+
+    "<tr><td>Download / Fastboot</td><td>"+esc(m[4])+"</td></tr>"+
+    "<tr><td>Tool berurutan</td><td>"+esc(m[5])+"</td></tr>"+
+    "<tr><td>Rute firmware</td><td>"+esc(m[6])+"</td></tr>"+
+    (m[7]&&m[7]!=="—"?"<tr><td>Catatan</td><td>"+esc(m[7])+"</td></tr>":"")+
+    "</table></div>").join("") || "<p class='muted'>Tidak ada model yang cocok.</p>";
+}
+function renderToolOrders(){
+  el("toolorders").innerHTML = TOOLORDERS.map(t=>"<div class='card'><h2>"+esc(t.proc)+"</h2><p class='muted'>"+esc(t.note)+"</p><ol class='steps'>"+t.steps.map(s=>"<li><b>"+esc(s[0])+"</b> — "+esc(s[1])+"</li>").join("")+"</ol></div>").join("");
+  el("schemata").innerHTML = (SVG.chargingPath||"")+(SVG.testPoint||"")+(SVG.disassembly||"")+(SVG.signalPath||"");
+}
+
+renderGrid(""); renderSolutions(); renderCmds(); renderQuickTest(); renderCust(); renderHist(); renderEquip(); renderLinks(); renderModels(); renderToolOrders();
+</script>
+</body>
+</html>
